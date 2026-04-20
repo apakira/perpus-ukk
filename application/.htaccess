@@ -1,0 +1,13 @@
+RewriteEngine On
+RewriteBase /perpustakaan_ukk/
+
+# 1. Menghilangkan index.php dari URL agar lebih rapi
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteCond %{REQUEST_FILENAME} !-d
+RewriteRule ^(.*)$ index.php/$1 [L]
+
+# 2. Redirect jika ada karakter aneh (seperti koma, tanda kurung, dll)
+# Ini akan melempar user kembali ke halaman login/auth jika linknya ngaco
+RewriteCond %{QUERY_STRING} [^a-zA-Z0-9_.=-] [OR]
+RewriteCond %{REQUEST_URI} [^a-zA-Z0-9_./-]
+RewriteRule ^(.*)$ auth?error=invalid_url [R=301,L]

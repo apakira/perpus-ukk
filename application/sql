@@ -1,0 +1,47 @@
+-- 1. Database
+CREATE DATABASE IF NOT EXISTS perpustakaan_ukk;
+USE perpustakaan_ukk;
+
+-- 2. Tabel Anggota (Menyimpan data siswa)
+CREATE TABLE anggota (
+    id_anggota INT(11) PRIMARY KEY AUTO_INCREMENT,
+    nis VARCHAR(20) NOT NULL,
+    nama_anggota VARCHAR(100) NOT NULL,
+    kelas VARCHAR(20),
+    jurusan VARCHAR(50),
+    no_telp VARCHAR(20)
+) ENGINE=InnoDB;
+
+-- 3. Tabel Buku
+CREATE TABLE buku (
+    id_buku INT(11) PRIMARY KEY AUTO_INCREMENT,
+    nama_buku VARCHAR(150) NOT NULL,
+    penulis VARCHAR(100),
+    penerbit VARCHAR(100),
+    tahun INT(11),
+    stok INT(11) DEFAULT 0,
+    gambar VARCHAR(255)
+) ENGINE=InnoDB;
+
+-- 4. Tabel Users
+CREATE TABLE users (
+    id_user INT(11) PRIMARY KEY AUTO_INCREMENT,
+    username VARCHAR(50) UNIQUE NOT NULL,
+    password VARCHAR(255) NOT NULL, -- Pakai 255 karena lo mau migrasi dari MD5 ke hashing modern
+    role ENUM('admin', 'user') DEFAULT 'user',
+    id_anggota INT(11),
+    FOREIGN KEY (id_anggota) REFERENCES anggota(id_anggota) ON DELETE SET NULL
+) ENGINE=InnoDB;
+
+-- 5. Tabel Transaksi
+CREATE TABLE transaksi (
+    id_transaksi INT(11) PRIMARY KEY AUTO_INCREMENT,
+    id_anggota INT(11) NOT NULL,
+    id_buku INT(11) NOT NULL,
+    tanggal_pinjam DATE NOT NULL,
+    tanggal_kembali DATE,
+    status ENUM('dipinjam', 'dikembalikan') DEFAULT 'dipinjam',
+    denda INT(11) DEFAULT 0,
+    FOREIGN KEY (id_anggota) REFERENCES anggota(id_anggota) ON DELETE CASCADE,
+    FOREIGN KEY (id_buku) REFERENCES buku(id_buku) ON DELETE CASCADE
+) ENGINE=InnoDB;
